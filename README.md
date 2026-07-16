@@ -1,8 +1,8 @@
-# Github user info Grabber
+# GitHub user info Grabber
 
 ## Overview
 
-Input Github username then Display a scrollable list of public repositories owned by that user.
+Input GitHub username then Display a scrollable list of public repositories owned by that user.
 On the repository detail screen, display last updated date, star count, fork count, and repository description
 
 ## Features
@@ -15,7 +15,7 @@ On the repository detail screen, display last updated date, star count, fork cou
 
 ### Presentation Layer
 
-- Use Jetpack compose
+- Use Jetpack Compose
 - One Activity and 2 screens
 - MainActivity is for calling NavHost for 2 screens
 - 1st screen is UserScreen which is for accepting input username then
@@ -67,7 +67,7 @@ flowchart TD
 
 ## UI State Management
 
-- for UserScreen, UIState is
+- for UserScreen, UIState could be
  
   1.Idle --- default screen,only show Input username box and search button
 
@@ -75,13 +75,13 @@ flowchart TD
 
   3.data loaded --- show user avatar pic ,username and all repositories under this username
 
-  4.repositoris is empty --- show user avatar pic ,username,and 'No public repositories found'
+  4.repositories are empty --- show user avatar pic ,username,and 'No public repositories found'
 
   5.User Not Found 404 --- popup alert dialog
 
   6.Error --- show error message and retry button, click button will search again
 
-- for RepositoryDetailScreen , UIState is
+- for RepositoryDetailScreen , UIState could be
 
   1.Idle --- default screen,only show back button and title button
 
@@ -96,8 +96,8 @@ flowchart TD
 ## Technologies
 
 - Kotlin
-- Jetpack compose
-- Jetpack Coroutine
+- Jetpack Compose
+- Kotlin Coroutines
 - Jetpack Hilt
 - Retrofit
 - Room
@@ -135,3 +135,7 @@ Make sure Device is launched
 Win Run ‘.\gradlew.bat connectedDebugAndroidTest’
 
 Ubuntu Run ‘./gradlew connectedDebugAndroidTest’
+
+## AI Usage Statement
+
+I confirm that I did not use generative AI tools to design, write, refactor, or generate this assignment submission.
