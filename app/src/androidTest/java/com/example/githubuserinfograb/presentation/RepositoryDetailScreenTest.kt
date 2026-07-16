@@ -7,7 +7,6 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.material3.MaterialTheme
-import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.githubuserinfograb.presentation.screens.RepositoryDetailScreen
 import com.example.githubuserinfograb.presentation.screens.RepositoryDetailUiState
@@ -25,16 +24,13 @@ class RepositoryDetailScreenTest {
 
     @Test
     fun repositoryDetails_displaysMetadata_andBackClickIsHandled() {
-        val viewModel = RepositoryDetailViewModel(
-            savedStateHandle = SavedStateHandle(
-                mapOf("username" to "octocat", "repository" to "hello-world")
-            ),
-            apiService = InstrumentFakeGitHubApiService()
-        )
+        val viewModel = RepositoryDetailViewModel(InstrumentFakeGitHubApiService())
         var backClicked = false
         composeRule.setContent {
             MaterialTheme {
                 RepositoryDetailScreen(
+                    username = "octocat",
+                    repositoryName = "hello-world",
                     onBack = { backClicked = true },
                     viewModel = viewModel
                 )
@@ -61,15 +57,15 @@ class RepositoryDetailScreenTest {
         val apiService = InstrumentFakeGitHubApiService().apply {
             repositoryError = IllegalStateException("Network unavailable")
         }
-        val viewModel = RepositoryDetailViewModel(
-            savedStateHandle = SavedStateHandle(
-                mapOf("username" to "octocat", "repository" to "hello-world")
-            ),
-            apiService = apiService
-        )
+        val viewModel = RepositoryDetailViewModel(apiService)
         composeRule.setContent {
             MaterialTheme {
-                RepositoryDetailScreen(onBack = {}, viewModel = viewModel)
+                RepositoryDetailScreen(
+                    username = "octocat",
+                    repositoryName = "hello-world",
+                    onBack = {},
+                    viewModel = viewModel
+                )
             }
         }
 

@@ -17,6 +17,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -32,12 +33,18 @@ import com.example.githubuserinfograb.viewModel.RepositoryDetailViewModel
 
 @Composable
 fun RepositoryDetailScreen(
+    username: String,
+    repositoryName: String,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: RepositoryDetailViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val repository = (uiState as? RepositoryDetailUiState.Success)?.repository
+
+    LaunchedEffect(username, repositoryName) {
+        viewModel.loadRepository(username, repositoryName)
+    }
 
     Column(modifier = modifier.fillMaxSize()) {
 
@@ -64,7 +71,10 @@ fun RepositoryDetailScreen(
             is RepositoryDetailUiState.Idle -> Unit
             is RepositoryDetailUiState.Loading -> RepositoryLoadingContent()
             is RepositoryDetailUiState.Success -> RepositorySuccessContent(state.repository)
-            is RepositoryDetailUiState.Error -> RepositoryErrorContent(message = state.message, onRetry = { viewModel.loadRepository() })
+            is RepositoryDetailUiState.Error -> RepositoryErrorContent(
+                message = state.message,
+                onRetry = { viewModel.loadRepository(username, repositoryName) }
+            )
         }
     }
 }

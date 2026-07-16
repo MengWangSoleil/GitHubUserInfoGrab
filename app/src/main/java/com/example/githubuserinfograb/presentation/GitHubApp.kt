@@ -30,8 +30,14 @@ fun GitHubApp() {
             )
         }
 
-        composable(REPOSITORY_ROUTE) {
-            RepositoryDetailScreen(onBack = navController::navigateUp)
+        composable(REPOSITORY_ROUTE) { backStackEntry ->
+            val username = checkNotNull(backStackEntry.arguments?.getString("username"))
+            val repository = checkNotNull(backStackEntry.arguments?.getString("repository"))
+            RepositoryDetailScreen(
+                username = username,
+                repositoryName = repository,
+                onBack = navController::navigateUp
+            )
         }
     }
 }

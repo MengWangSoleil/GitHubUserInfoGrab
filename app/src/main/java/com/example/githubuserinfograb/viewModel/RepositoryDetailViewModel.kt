@@ -1,6 +1,5 @@
 package com.example.githubuserinfograb.viewModel
 
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.githubuserinfograb.data.repository.GitHubApiService
@@ -14,22 +13,14 @@ import javax.inject.Inject
 
 @HiltViewModel
 class RepositoryDetailViewModel @Inject constructor(
-    savedStateHandle: SavedStateHandle,
     private val apiService: GitHubApiService
 ) : ViewModel() {
-    private val username: String = checkNotNull(savedStateHandle["username"])
-    private val repositoryName: String = checkNotNull(savedStateHandle["repository"])
-
     private val _uiState = MutableStateFlow<RepositoryDetailUiState>(
         RepositoryDetailUiState.Idle
     )
     val uiState: StateFlow<RepositoryDetailUiState> = _uiState.asStateFlow()
 
-    init {
-        loadRepository()
-    }
-
-    fun loadRepository() {
+    fun loadRepository(username: String, repositoryName: String) {
         viewModelScope.launch {
             _uiState.value = RepositoryDetailUiState.Loading
 

@@ -1,6 +1,5 @@
 package com.example.githubuserinfograb.viewModel
 
-import androidx.lifecycle.SavedStateHandle
 import com.example.githubuserinfograb.presentation.screens.RepositoryDetailUiState
 import com.example.githubuserinfograb.testutil.FakeGitHubApiService
 import com.example.githubuserinfograb.testutil.MainDispatcherRule
@@ -17,13 +16,15 @@ class RepositoryDetailViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     @Test
-    fun init_success_loadsRepositoryDetails() = runTest {
+    fun loadRepository_success_loadsRepositoryDetails() = runTest {
         val repository = testRepository()
         val api = FakeGitHubApiService().apply {
             repositoryResult = Result.success(repository)
         }
 
-        val viewModel = RepositoryDetailViewModel(savedStateHandle(), api)
+        val viewModel = RepositoryDetailViewModel(api)
+
+        viewModel.loadRepository("octocat", "hello-world")
 
         assertEquals("octocat", api.requestedRepositoryOwner)
         assertEquals("hello-world", api.requestedRepositoryName)
@@ -31,12 +32,14 @@ class RepositoryDetailViewModelTest {
     }
 
     @Test
-    fun init_failure_setsErrorMessage() = runTest {
+    fun loadRepository_failure_setsErrorMessage() = runTest {
         val api = FakeGitHubApiService().apply {
             repositoryResult = Result.failure(IllegalStateException("Repository not found"))
         }
 
-        val viewModel = RepositoryDetailViewModel(savedStateHandle(), api)
+        val viewModel = RepositoryDetailViewModel(api)
+
+        viewModel.loadRepository("octocat", "hello-world")
 
         assertEquals(
             RepositoryDetailUiState.Error("Repository not found"),
@@ -49,19 +52,13 @@ class RepositoryDetailViewModelTest {
         val api = FakeGitHubApiService().apply {
             repositoryResult = Result.failure(IllegalStateException("Network error"))
         }
-        val viewModel = RepositoryDetailViewModel(savedStateHandle(), api)
+        val viewModel = RepositoryDetailViewModel(api)
+        viewModel.loadRepository("octocat", "hello-world")
         val repository = testRepository()
         api.repositoryResult = Result.success(repository)
 
-        viewModel.loadRepository()
+        viewModel.loadRepository("octocat", "hello-world")
 
         assertEquals(RepositoryDetailUiState.Success(repository), viewModel.uiState.value)
     }
-
-    private fun savedStateHandle() = SavedStateHandle(
-        mapOf(
-            "username" to "octocat",
-            "repository" to "hello-world"
-        )
-    )
 }
