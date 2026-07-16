@@ -55,7 +55,7 @@ On the repository detail screen, display last updated date, star count, fork cou
 - Using Hilt as Dependency Injection
 
 ```mermaid
-graph Dependency chain
+flowchart TD
     App[GitHubUserInfoGrabApplication] -->|@HiltAndroidApp| Activity
     MainActivity -->|@AndroidEntryPoint| -->|ComposeScreens[Compose Screens]
     ComposeScreens -->|hiltViewModel| ViewModel
@@ -63,6 +63,7 @@ graph Dependency chain
     
     GitHubApiService -->|Remote Data| Retrofit[Retrofit / GitHub API]
     GitHubApiService -->|Local Cache| Room[Room Database]
+```
 
 ## UI State Management
 
