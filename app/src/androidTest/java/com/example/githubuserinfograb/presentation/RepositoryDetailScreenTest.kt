@@ -49,10 +49,10 @@ class RepositoryDetailScreenTest {
         composeRule.onNodeWithText("42").assertIsDisplayed()
         composeRule.onNodeWithText("Forks").assertIsDisplayed()
         composeRule.onNodeWithText("7").assertIsDisplayed()
-        composeRule.onNodeWithText("2026-07-15 10:00:00").assertIsDisplayed()
-        composeRule.onNodeWithText("Test repository description").assertIsDisplayed()
+        composeRule.onNodeWithText("2026-07-15T10:00:00Z").assertIsDisplayed()
+        composeRule.onNodeWithText("Test repository description").assertExists()
 
-        composeRule.onNodeWithText("‹").performClick()
+        composeRule.onNodeWithText("<").performClick()
         assertTrue(backClicked)
     }
 

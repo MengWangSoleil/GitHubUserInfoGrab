@@ -6,10 +6,8 @@ import com.example.githubuserinfograb.data.model.remote.UserDetailDto
 fun UserDetailDto.toEntity() = UserEntity(
     id = id,
     login = login,
-    avatarUrl = avatarUrl,
-    htmlUrl = "",
-    type = "User",
-    name = name
+    name = name,
+    avatarUrl = avatarUrl
 )
 
 fun UserEntity.toUserDetailDto() = UserDetailDto(

@@ -1,5 +1,6 @@
 package com.example.githubuserinfograb.presentation.screens
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,7 +15,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -26,9 +26,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import com.example.githubuserinfograb.data.model.remote.RepositoryDto
 import com.example.githubuserinfograb.viewModel.RepositoryDetailViewModel
 
-private val DetailAppBarBlue = Color(0xFF3F51B5)
 
 @Composable
 fun RepositoryDetailScreen(
@@ -40,95 +40,108 @@ fun RepositoryDetailScreen(
     val repository = (uiState as? RepositoryDetailUiState.Success)?.repository
 
     Column(modifier = modifier.fillMaxSize()) {
-        Surface(color = DetailAppBarBlue, shadowElevation = 4.dp) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(64.dp)
-                    .padding(end = 16.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                IconButton(onClick = onBack) {
-                    Text(text = "‹", color = Color.White, fontSize = 40.sp)
-                }
-                Text(
-                    text = repository?.name ?: "Repository details",
-                    color = Color.White,
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.Medium
-                )
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(64.dp)
+                .background(Color.Blue)
+                .padding(end = 16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            IconButton(onClick = onBack) {
+                Text(text = "<", color = Color.White, fontSize = 32.sp)
             }
+            Text(
+                text = repository?.name ?: "Repository details",
+                color = Color.White,
+                fontSize = 22.sp,
+                fontWeight = FontWeight.Medium
+            )
         }
 
         when (val state = uiState) {
-            RepositoryDetailUiState.Idle -> Unit
-            RepositoryDetailUiState.Loading -> Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator(color = DetailAppBarBlue)
-            }
-
-            is RepositoryDetailUiState.Error -> Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text(state.message, color = MaterialTheme.colorScheme.error)
-                Spacer(modifier = Modifier.height(16.dp))
-                Button(onClick = viewModel::loadRepository) {
-                    Text("RETRY")
-                }
-            }
-
-            is RepositoryDetailUiState.Success -> Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(24.dp)
-            ) {
-                Text(
-                    text = state.repository.name,
-                    fontSize = 28.sp,
-                    fontWeight = FontWeight.Bold
-                )
-                Spacer(modifier = Modifier.height(24.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceEvenly
-                ) {
-                    RepositoryMetric(label = "Stars", value = state.repository.stars)
-                    RepositoryMetric(label = "Forks", value = state.repository.forks)
-                }
-
-                Spacer(modifier = Modifier.height(24.dp))
-                HorizontalDivider()
-                Spacer(modifier = Modifier.height(24.dp))
-
-                Text(
-                    text = "Updated",
-                    fontWeight = FontWeight.Bold,
-                    color = Color(0xFF757575)
-                )
-                Text(
-                    text = state.repository.updatedAt.toDisplayDate(),
-                    fontSize = 18.sp
-                )
-
-                Spacer(modifier = Modifier.height(24.dp))
-                Text(
-                    text = "Description",
-                    fontWeight = FontWeight.Bold,
-                    color = Color(0xFF757575)
-                )
-                Text(
-                    text = state.repository.description ?: "No description provided.",
-                    fontSize = 18.sp,
-                    lineHeight = 26.sp
-                )
-            }
+            is RepositoryDetailUiState.Idle -> Unit
+            is RepositoryDetailUiState.Loading -> RepositoryLoadingContent()
+            is RepositoryDetailUiState.Success -> RepositorySuccessContent(state.repository)
+            is RepositoryDetailUiState.Error -> RepositoryErrorContent(message = state.message, onRetry = { viewModel.loadRepository() })
         }
+    }
+}
+
+@Composable
+private fun RepositoryLoadingContent() {
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center
+    ) {
+        CircularProgressIndicator(color = Color.Blue)
+    }
+}
+
+@Composable
+private fun RepositoryErrorContent(message: String, onRetry: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(message, color = MaterialTheme.colorScheme.error)
+        Spacer(modifier = Modifier.height(16.dp))
+        Button(onClick = onRetry) {
+            Text("RETRY")
+        }
+    }
+}
+
+@Composable
+private fun RepositorySuccessContent(repository: RepositoryDto) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(24.dp)
+    ) {
+        Text(
+            text = repository.name,
+            fontSize = 28.sp,
+            fontWeight = FontWeight.Bold
+        )
+        Spacer(modifier = Modifier.height(24.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceEvenly
+        ) {
+            RepositoryMetric(label = "Stars", value = repository.stars)
+            RepositoryMetric(label = "Forks", value = repository.forks)
+        }
+
+        Spacer(modifier = Modifier.height(24.dp))
+        HorizontalDivider()
+        Spacer(modifier = Modifier.height(24.dp))
+
+        Text(
+            text = "Updated",
+            fontWeight = FontWeight.Bold,
+            color = Color.Gray
+        )
+        Text(
+            text = repository.updatedAt,
+            fontSize = 18.sp
+        )
+
+        Spacer(modifier = Modifier.height(24.dp))
+        Text(
+            text = "Description",
+            fontWeight = FontWeight.Bold,
+            color = Color.Gray
+        )
+        Text(
+            text = repository.description ?: "No description provided.",
+            fontSize = 18.sp,
+            lineHeight = 26.sp
+        )
     }
 }
 
@@ -136,9 +149,6 @@ fun RepositoryDetailScreen(
 private fun RepositoryMetric(label: String, value: Int) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(text = value.toString(), fontSize = 28.sp, fontWeight = FontWeight.Bold)
-        Text(text = label, color = Color(0xFF757575))
+        Text(text = label, color = Color.Gray)
     }
 }
-
-private fun String.toDisplayDate(): String =
-    replace("T", " ").removeSuffix("Z")

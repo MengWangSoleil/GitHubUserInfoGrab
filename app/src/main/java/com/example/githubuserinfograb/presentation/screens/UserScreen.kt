@@ -169,7 +169,7 @@ private fun UserLoadedContent(
                     text = state.user.name ?: state.user.login,
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color(0xFF757575)
+                    color = Color.Gray
                 )
                 Spacer(modifier = Modifier.height(12.dp))
             }
@@ -201,14 +201,14 @@ private fun RepositoryCard(repository: RepositoryDto, onClick: () -> Unit) {Card
                 text = repository.name,
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold,
-                color = Color(0xFF757575)
+                color = Color.Gray
             )
             repository.description?.takeIf { it.isNotBlank() }?.let { description ->
                 Spacer(modifier = Modifier.height(16.dp))
                 Text(
                     text = description,
                     fontSize = 16.sp,
-                    color = Color(0xFF757575)
+                    color = Color.Gray
                 )
             }
         }
@@ -233,12 +233,12 @@ private fun EmptyContent(user: UserDetailDto) {
             text = user.name ?: user.login,
             fontSize = 20.sp,
             fontWeight = FontWeight.Bold,
-            color = Color(0xFF757575)
+            color = Color.Gray
         )
         Spacer(modifier = Modifier.height(24.dp))
         Text(
             text = "No public repositories found.",
-            color = Color(0xFF757575)
+            color = Color.Gray
         )
     }
 }

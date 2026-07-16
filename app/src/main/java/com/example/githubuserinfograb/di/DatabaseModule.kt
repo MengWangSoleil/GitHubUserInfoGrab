@@ -22,7 +22,8 @@ object DatabaseModule {
             context,
             GitHubDatabase::class.java,
             "github_cache.db"
-        ).build()
+        ).addMigrations(GitHubDatabase.MIGRATION_1_2)
+            .build()
 
     @Provides
     fun provideUserDao(database: GitHubDatabase): UserDao = database.userDao()

@@ -11,12 +11,14 @@ import com.example.githubuserinfograb.di.RemoteApi
 import javax.inject.Inject
 
 class CachingGitHubApiService @Inject constructor(
-    @param:RemoteApi private val remoteApi: GitHubApiService,
+    @param:RemoteApi private val remoteApi: GitHubApiService,// Network-only implementation of GitHubApiService,Injected by provideRemoteGitHubApiService in NetworkModule
     private val userDao: UserDao,
     private val repositoryDao: RepositoryDao
 ) : GitHubApiService {
     override suspend fun getUserDetail(username: String): UserDetailDto =
         try {
+            // Get data from remote server then save it locally
+            // If network error,try get the data from db
             remoteApi.getUserDetail(username).also { user ->
                 userDao.upsert(user.toEntity())
             }
@@ -26,6 +28,8 @@ class CachingGitHubApiService @Inject constructor(
 
     override suspend fun getRepositories(username: String): List<RepositoryDto> =
         try {
+            // Get data from remote server then save it locally
+            // If network error,try get the data from db
             remoteApi.getRepositories(username).also { repositories ->
                 repositoryDao.replaceForOwner(
                     owner = username,
@@ -42,6 +46,8 @@ class CachingGitHubApiService @Inject constructor(
         repository: String
     ): RepositoryDto =
         try {
+            // Get data from remote server then save it locally
+            // If network error,try get the data from db
             remoteApi.getRepository(owner, repository).also { result ->
                 repositoryDao.upsert(result.toEntity(owner))
             }

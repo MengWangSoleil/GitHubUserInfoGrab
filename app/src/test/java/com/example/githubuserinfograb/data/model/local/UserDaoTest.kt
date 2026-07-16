@@ -27,7 +27,7 @@ class UserDaoTest : RoomDatabaseTest() {
         database.userDao().upsert(detailed)
 
         database.userDao().insertAll(
-            listOf(detailed.copy(name = null, bio = null))
+            listOf(detailed.copy(name = null))
         )
 
         assertEquals(detailed, database.userDao().getByLogin("octocat"))
@@ -37,14 +37,7 @@ class UserDaoTest : RoomDatabaseTest() {
     private fun detailedUser() = UserEntity(
         id = 1L,
         login = "octocat",
-        avatarUrl = "avatar",
-        htmlUrl = "profile",
-        type = "User",
         name = "The Octocat",
-        bio = "GitHub mascot",
-        publicRepos = 8,
-        followers = 100,
-        following = 2,
-        createdAt = "2011-01-25T18:44:36Z"
+        avatarUrl = "avatar"
     )
 }
